@@ -1,5 +1,6 @@
 import {
     createProject,
+    deleteProject,
     getAllProjects,
     getProjectById,
     createProjectInvitation,
@@ -19,6 +20,19 @@ export async function createProjectController(req, res) {
     return res.status(201).json({
         status: "success",
         data: newProject,
+    });
+}
+
+export async function deleteProjectController(req, res) {
+    const deletedProject = await deleteProject(req.params.projectId, req.userId);
+
+    if (!deletedProject) {
+        return res.status(404).json({ message: 'Project not found' });
+    }
+
+    return res.status(200).json({
+        status: "success",
+        message: "Project deleted successfully",
     });
 }
 

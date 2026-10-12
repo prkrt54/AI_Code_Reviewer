@@ -103,6 +103,7 @@ io.on('connection', (socket) => {
             }
 
             const messages = await messageModel.find({ project: project })
+                .populate('user', '_id name')
                 .sort({ createdAt: 1 });
             console.log("Chat history returned", {
                 userId: socket.userId,
@@ -150,6 +151,7 @@ io.on('connection', (socket) => {
                 text: message.trim(),
                 user: socket.userId
             });
+            await savedMessage.populate('user', '_id name');
 
             io.to(project).emit("chat-message", savedMessage);
         } catch (error) {

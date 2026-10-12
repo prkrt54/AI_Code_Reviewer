@@ -83,10 +83,11 @@
 .project-section .chat .messages .message-sender {
     display: block;
     margin-bottom: 3px;
-    color: #635bff;
     font-size: 11px;
     font-weight: 700;
 }
+.project-section .chat .messages .message-row-own .message-sender { color: #635bff; }
+.project-section .chat .messages .message-row-other .message-sender { color: #06092f; }
 
 .project-section .chat .input-area {
     position: absolute;

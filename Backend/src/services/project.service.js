@@ -10,6 +10,17 @@ export async function createProject(projectName, ownerId) {
     return project;
 }
 
+export async function deleteProject(projectId, ownerId) {
+    if (!isValidObjectId(projectId) || !isValidObjectId(ownerId)) {
+        return null;
+    }
+
+    return projectModel.findOneAndDelete({
+        _id: projectId,
+        owner: ownerId,
+    });
+}
+
 
 export async function getAllProjects(ownerId) {
     const projects = await projectModel.find({

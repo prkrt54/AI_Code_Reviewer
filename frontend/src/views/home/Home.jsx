@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaFolderOpen, FaPlus, FaSignOutAlt } from "react-icons/fa";
+import { FaFolderOpen, FaPlus, FaSignOutAlt, FaTrash } from "react-icons/fa";
 import { GoGraph } from "react-icons/go";
 import { useAuth } from "../../contexts/AuthContext";
 import "./home.css";
@@ -18,6 +18,11 @@ const Home = () => {
     const [inviteEmails, setInviteEmails] = useState({});
     const [invitationMessages, setInvitationMessages] = useState({});
     const [inviteMessages, setInviteMessages] = useState({});
+    const [projectMessage, setProjectMessage] = useState("");
+    const [projectToDelete, setProjectToDelete] = useState(null);
+    const [deleteError, setDeleteError] = useState("");
+    const [isDeleting, setIsDeleting] = useState(false);
+    const cancelDeleteButtonRef = useRef(null);
 
     function navigateToProject(projectId) {
         navigate(`/project/${projectId}`);
@@ -90,6 +95,54 @@ const Home = () => {
             }));
         }
     }
+
+    function requestDeleteProject(event, project) {
+        event.stopPropagation();
+        setDeleteError("");
+        setProjectToDelete(project);
+    }
+
+    function closeDeleteModal() {
+        if (!isDeleting) {
+            setProjectToDelete(null);
+            setDeleteError("");
+        }
+    }
+
+    async function deleteProject() {
+        if (!projectToDelete || isDeleting) return;
+
+        setIsDeleting(true);
+        setProjectMessage("");
+        try {
+            await axios.delete(`${API_BASE_URL}/projects/${projectToDelete._id}`, {
+                headers: {
+                    Authorization: ["Bearer", token].join(" "),
+                },
+            });
+            setProjects((previous) => previous.filter((project) => project._id !== projectToDelete._id));
+            setProjectToDelete(null);
+            setProjectMessage("Project deleted successfully.");
+        } catch (error) {
+            setDeleteError(error.response?.data?.message || "Unable to delete project.");
+        } finally {
+            setIsDeleting(false);
+        }
+    }
+
+    useEffect(() => {
+        if (!projectToDelete) return undefined;
+
+        cancelDeleteButtonRef.current?.focus();
+        function handleEscape(event) {
+            if (event.key === "Escape") {
+                closeDeleteModal();
+            }
+        }
+
+        document.addEventListener("keydown", handleEscape);
+        return () => document.removeEventListener("keydown", handleEscape);
+    }, [projectToDelete, isDeleting]);
 
     useEffect(() => {
         axios
@@ -206,6 +259,7 @@ const Home = () => {
                                 <p className="eyebrow">Workspace library</p>
                                 <h2>Your projects</h2>
                                 <p>Pick up where you left off.</p>
+                                {projectMessage && <p className="invitation-message">{projectMessage}</p>}
                             </div>
                             <button
                                 className="new-project-btn"
@@ -272,6 +326,12 @@ const Home = () => {
                                                     }))}
                                                 />
                                                 <button type="button" onClick={() => inviteUser(project._id)}>Invite</button>
+                                                <button
+                                                    type="button"
+                                                    onClick={(event) => requestDeleteProject(event, project)}
+                                                >
+                                                    Delete
+                                                </button>
                                                 {inviteMessages[project._id] && (
                                                     <p className="invitation-message">{inviteMessages[project._id]}</p>
                                                 )}
@@ -284,6 +344,45 @@ const Home = () => {
                     </section>
                 </div>
             </section>
+            {projectToDelete && (
+                <div className="delete-modal-backdrop">
+                    <div
+                        className="delete-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-project-title"
+                        aria-describedby="delete-project-description"
+                    >
+                        <div className="delete-modal-icon" aria-hidden="true">
+                            <FaTrash />
+                        </div>
+                        <h2 id="delete-project-title">Delete Project?</h2>
+                        <p id="delete-project-description">
+                            Are you sure you want to permanently delete this project? This action cannot be undone.
+                        </p>
+                        {deleteError && <p className="delete-modal-error" role="alert">{deleteError}</p>}
+                        <div className="delete-modal-actions">
+                            <button
+                                type="button"
+                                className="delete-modal-cancel"
+                                onClick={closeDeleteModal}
+                                disabled={isDeleting}
+                                ref={cancelDeleteButtonRef}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="delete-modal-confirm"
+                                onClick={deleteProject}
+                                disabled={isDeleting}
+                            >
+                                {isDeleting ? "Deleting..." : "Delete Project"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 };

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     createProjectController,
+    deleteProjectController,
     getAllProjectsController,
     getProjectController,
     createInvitationController,
@@ -16,6 +17,8 @@ const router = Router();
 router.use(authMiddleware);
 
 router.post("/create", createProjectController)
+
+router.delete('/:projectId', deleteProjectController)
 
 router.get('/get-all', getAllProjectsController)
 

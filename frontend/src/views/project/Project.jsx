@@ -34,6 +34,13 @@ const Project = () => {
         return null
     }
 
+    function getMessageSenderName(message, isOwnMessage) {
+        const sender = message?.user
+        if (sender && typeof sender === "object" && sender.name) return sender.name
+        if (isOwnMessage && user?.name) return user.name
+        return "Unknown sender"
+    }
+
     // Function to handle code changes from the editor
     function handleEditorChange(value) {
         setCode(value)
@@ -154,10 +161,7 @@ const Project = () => {
                                 const senderId = getMessageSenderId(message)
                                 const isOwnMessage = Boolean(currentUserId && senderId
                                     && String(currentUserId) === String(senderId))
-                                const sender = message?.user
-                                const senderName = !isOwnMessage && sender && typeof sender === "object"
-                                    ? sender.name
-                                    : null
+                                const senderName = getMessageSenderName(message, isOwnMessage)
 
                                 return (<div
                                     className={`message-row ${isOwnMessage ? "message-row-own" : "message-row-other"}`}
