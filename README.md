@@ -1,157 +1,142 @@
-# React + Vite
+# CodeCollab – AI-Powered Collaborative Coding Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![MERN Stack](https://img.shields.io/badge/MERN-Full%20Stack-green)
+![React](https://img.shields.io/badge/React-Frontend-blue?logo=react)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-green?logo=node.js)
+![Express.js](https://img.shields.io/badge/Express.js-Framework-black?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Database-green?logo=mongodb)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-black?logo=socket.io)
+![Gemini AI](https://img.shields.io/badge/Gemini-AI-orange)
 
-Currently, two official plugins are available:
+CodeCollab is an AI-powered collaborative coding platform that enables developers to create projects, work together in real time, write code using an interactive code editor, and receive AI-powered code reviews.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Live Demo
 
+- **Frontend:** https://ai-code-reviewer-delta-one.vercel.app
 
-# Complete Authentication System Implementation
+## Features
 
-##  Backend Setup
+- **User Authentication:** Secure user registration and login with JWT authentication.
+- **Project Management:** Create projects and collaborate with multiple team members.
+- **Live Code Editor:** Write and edit code through an interactive browser-based editor.
+- **AI Code Review:** Get AI-powered feedback to identify bugs and improve code quality, optimization, and best practices.
+- **Real-Time Collaboration:** Collaborate with team members during project development.
+- **Real-Time Chat:** Communicate with team members using Socket.IO.
+- **Protected Routes:** Restrict project operations and access to authenticated users.
+- **Secure Socket Connections:** Authenticate Socket.IO connections using JWT.
 
-### 1. **User Model** (`src/models/user.model.js`)
-- Email (unique)
-- Password (hashed with bcrypt)
-- Name
-- Projects array (reference)
-- Timestamps
+## Tech Stack
 
-### 2. **Authentication Service** (`src/services/auth.service.js`)
-- `registerUser()` - Register new users with password hashing
-- `loginUser()` - Login with email/password validation
-- `verifyToken()` - Validate JWT tokens
-- `getUserById()` - Fetch user data
+**Frontend**
+- React.js
+- JavaScript
+- CSS
+- React Context API
 
-### 3. **Auth Routes** (`src/routes/auth.routes.js`)
-- `POST /auth/register` - User registration
-- `POST /auth/login` - User login
+**Backend**
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- bcrypt
 
-### 4. **Auth Controller** (`src/controllers/auth.controller.js`)
-- Request validation
-- Error handling
-- Response formatting
+**AI & Real-Time Communication**
+- Google Gemini API
+- Socket.IO
 
-### 5. **Auth Middleware** (`src/middleware/auth.middleware.js`)
-- JWT token verification on HTTP routes
+## Project Structure
 
-### 6. **Socket.io Authentication**
-- Middleware added to `server.js`
-- JWT verification before socket connection
-- Only authenticated users can connect
-- User ID and email attached to socket
-
----
-
-##  Frontend Setup
-
-### 1. **Auth Context** (`src/contexts/AuthContext.jsx`)
-- User state management
-- Token storage in localStorage
-- `register()` - API call to register
-- `login()` - API call to login
-- `logout()` - Clear token and user state
-
-### 2. **Login Page** (`src/views/auth/Login.jsx`)
-- Email and password inputs
-- Form validation
-- Error handling
-- Link to signup page
-
-### 3. **Signup Page** (`src/views/auth/Signup.jsx`)
-- Name, email, password, confirm password
-- Password matching validation
-- Error handling
-- Link to login page
-
-### 4. **Auth Styling** (`src/views/auth/Auth.css`)
-- Beautiful gradient background
-- Form styling
-- Error message styling
-- Responsive design
-
-### 5. **Protected Routes** (`src/routes/Routes.jsx`)
-- `ProtectedRoute` component
-- Redirects to login if not authenticated
-- `/login` - Login page (public)
-- `/signup` - Signup page (public)
-- `/` - Home (protected)
-- `/create-project` - Create project (protected)
-- `/project/:id` - Project details (protected)
-
-### 6. **App Wrapper** (`src/App.jsx`)
-- AuthProvider wraps entire app
-- Enables useAuth hook everywhere
-
-### 7. **Updated Components**
-- **Home.jsx** - Added user greeting and logout button
-- **Project.jsx** - Pass JWT token to socket.io connection
-- **Home.css** - Styled logout button
-
----
-
-##  Security Features
-
-✅ Passwords hashed with bcrypt (salt: 10)  
-✅ JWT tokens with 7-day expiration  
-✅ Token stored in localStorage  
-✅ Socket.io requires valid JWT  
-✅ Protected routes redirect to login  
-✅ Error handling on all endpoints  
-
----
-
-##  How to Use
-
-### Registration:
-```bash
-POST http://localhost:3000/auth/register
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "password": "password123"
-}
+```text
+CodeCollab/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── contexts/
+│   │   ├── views/
+│   │   └── routes/
+│   └── package.json
+│
+├── backend/
+│   ├── src/
+│   │   ├── models/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── routes/
+│   │   └── middleware/
+│   └── server.js
+│
+└── README.md
 ```
 
-### Login:
+## Installation and Setup
+
+### 1. Clone the Repository
+
 ```bash
-POST http://localhost:3000/auth/login
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
+git clone YOUR_GITHUB_REPOSITORY_URL
+
+cd CodeCollab
 ```
 
-Returns token and user data.
+### 2. Backend Setup
 
-### Frontend Flow:
-1. User lands on app → redirected to `/login` if not authenticated
-2. User signs up or logs in
-3. Token saved in localStorage
-4. User can access protected pages
-5. Socket.io connection includes token
-6. User can logout anytime
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file in the backend directory and configure the required environment variables for MongoDB, JWT, and Gemini API.
+
+Start the backend:
+
+```bash
+npm start
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local URL displayed in your terminal to access the application.
+
+## Authentication & Security
+
+- Passwords are hashed using bcrypt.
+- JWT-based authentication with token expiration.
+- Protected frontend routes.
+- Backend authentication middleware.
+- Authenticated Socket.IO connections.
+- User-specific project access.
+- Logout functionality to clear the authentication session.
+
+## How It Works
+
+1. Users register or log in to the platform.
+2. Authenticated users create projects and collaborate with team members.
+3. Developers write and edit code using the interactive code editor.
+4. Gemini API provides AI-powered code reviews and improvement suggestions.
+5. Team members communicate through real-time chat using Socket.IO.
+
+## Deployment
+
+- Frontend deployed on Vercel.
+- Backend deployed separately.
+
+## Author
+
+**Phool Kumari**
+
+- GitHub: https://github.com/prkrt54
+- LinkedIn: https://linkedin.com/in/phool-60b0762bb/
 
 ---
 
-##  Dependencies Added
-
-- `bcrypt@^5.1.0` - Password hashing
-- `jsonwebtoken@^9.0.2` - JWT token generation
-- `dotenv` - Environment variables
-
-
-
----
-
-##  What's Protected Now
-
-✅ All project operations require login  
-✅ Socket.io connections require valid JWT  
-✅ Chat messages tracked by user  
-✅ Only authenticated users can create projects  
-✅ Logout clears all session data  
-
-**Everything is ready! Start backend with `npm start` and frontend with `npm run dev`**
+*Built to make collaborative coding and AI-powered code reviews easier for developers.*
