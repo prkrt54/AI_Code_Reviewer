@@ -1,4 +1,10 @@
-import { registerUser, loginUser, validateRegistrationPassword } from '../services/auth.service.js';
+import { 
+    registerUser, 
+    loginUser, 
+    validateRegistrationPassword, 
+    getProfile,
+    updateProfile,
+    changePassword } from '../services/auth.service.js';
 
 export async function register(req, res) {
     try {
@@ -39,3 +45,49 @@ export async function login(req, res) {
         res.status(401).json({ message: error.message });
     }
 }
+
+
+export async function profile(req, res) {
+    try {
+        const user = await getProfile(req.userId);
+
+        res.status(200).json({
+            message: 'Profile fetched successfully',
+            user
+        });
+    } catch (error) {
+        res.status(404).json({ message: error.message });
+    }
+}
+
+export async function updateUserProfile(req, res) {
+    try {
+        const { name } = req.body;
+
+        const user = await updateProfile(req.userId, name);
+
+        res.status(200).json({
+            message: 'Profile updated successfully',
+            user
+        });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+}
+
+export async function updateUserPassword(req, res) {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        const result = await changePassword(
+            req.userId,
+            currentPassword,
+            newPassword
+        );
+
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+}
+

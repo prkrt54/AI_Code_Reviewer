@@ -115,3 +115,70 @@ export async function getUserById(userId) {
         throw error;
     }
 }
+
+
+export async function getProfile(userId) {
+    const user = await userModel.findById(userId).select('-password');
+
+    if (!user) {
+        throw new Error('User not found');
+    }
+
+    return user;
+}
+
+export async function updateProfile(userId, name) {
+    if (!name || !name.trim()) {
+        throw new Error('Name is required');
+    }
+
+    const user = await userModel.findByIdAndUpdate(
+        userId,
+        { name: name.trim() },
+        { new: true, runValidators: true }
+    ).select('-password');
+
+    if (!user) {
+        throw new Error('User not found');
+    }
+
+    return user;
+}
+
+export async function changePassword(userId, currentPassword, newPassword) {
+    if (!currentPassword || !newPassword) {
+        throw new Error('Current password and new password are required');
+    }
+
+    validateRegistrationPassword(newPassword);
+
+    const user = await userModel.findById(userId).select('+password');
+
+    if (!user) {
+        throw new Error('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+        currentPassword,
+        user.password
+    );
+
+    if (!isPasswordValid) {
+        throw new Error('Current password is incorrect');
+    }
+
+    const isSamePassword = await bcrypt.compare(
+        newPassword,
+        user.password
+    );
+
+    if (isSamePassword) {
+        throw new Error('New password must be different from current password');
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    return { message: 'Password changed successfully' };
+}
+
