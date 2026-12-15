@@ -7,6 +7,8 @@ import {
   FaLock,
   FaArrowLeft,
   FaSave,
+  FaEye,
+  FaEyeSlash,
 } from "react-icons/fa";
 import { useAuth } from "../../contexts/AuthContext";
 import "./Profile.css";
@@ -27,6 +29,8 @@ const Profile = () => {
   const [changingPassword, setChangingPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -217,28 +221,42 @@ const Profile = () => {
 
             <form onSubmit={handleChangePassword}>
               <label>Current Password</label>
-              <div className="profile-input-wrapper">
+              <div className="profile-input-wrapper password-input-wrapper">
                 <FaLock />
                 <input
-                  type="password"
+                  type={showCurrentPassword ? "text" : "password"}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
                   required
                 />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                >
+                  {showCurrentPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
               </div>
 
               <label>New Password</label>
-              <div className="profile-input-wrapper">
+              <div className="profile-input-wrapper password-input-wrapper">
                 <FaLock />
                 <input
-                  type="password"
+                  type={showNewPassword ? "text" : "password"}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter new password"
                   minLength={6}
                   required
                 />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                >
+                  {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
               </div>
 
               <button
